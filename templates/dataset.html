@@ -1,0 +1,564 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .dataset-header {
+        margin-bottom: 28px;
+    }
+
+    .dataset-header h2 {
+        font-weight: 700;
+        color: #26374a;
+    }
+
+    .dataset-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.03);
+    }
+
+    .dataset-stat-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 21px;
+        margin-bottom: 16px;
+    }
+
+    .dataset-stat-number {
+        font-size: 27px;
+        font-weight: 700;
+        color: #26374a;
+        margin-bottom: 4px;
+    }
+
+    .dataset-stat-label {
+        color: #7b8794;
+        font-size: 13px;
+    }
+
+    .dataset-section {
+        margin-top: 30px;
+    }
+
+    .dataset-section-title {
+        font-weight: 700;
+        color: #26374a;
+        margin-bottom: 5px;
+    }
+
+    .dataset-section-subtitle {
+        color: #8994a2;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .dataset-table th {
+        background: #f7f9fc;
+        color: #526174;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 13px;
+    }
+
+    .dataset-table td {
+        color: #596779;
+        font-size: 12px;
+        padding: 12px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .attribute-badge {
+        background: #edf5ff;
+        color: #3985c8;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .class-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .badge-normal {
+        background: #e8f7ef;
+        color: #23945a;
+    }
+
+    .badge-stroke {
+        background: #fff0ed;
+        color: #df6656;
+    }
+
+    .dataset-info {
+        background: #f1f7ff;
+        border: 1px solid #dcecff;
+        border-radius: 12px;
+        padding: 17px;
+        color: #526b87;
+        font-size: 13px;
+    }
+
+    .table-responsive {
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="dataset-header">
+        <h2>Dataset Overview</h2>
+        <p class="text-muted mb-0">
+            Informasi dan karakteristik dataset yang digunakan
+            dalam penelitian klasifikasi risiko stroke.
+        </p>
+    </div>
+
+    <!-- DATASET OVERVIEW -->
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dataset-card">
+                <div class="dataset-stat-icon"
+                     style="background:#eaf3ff;color:#3985c8;">
+                    <i class="bi bi-database"></i>
+                </div>
+                <div class="dataset-stat-number">
+                    {{ "{:,}".format(total_records) }}
+                </div>
+                <div class="dataset-stat-label">Total Records</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dataset-card">
+                <div class="dataset-stat-icon"
+                     style="background:#f1edff;color:#8065c9;">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </div>
+                <div class="dataset-stat-number">
+                    {{ total_attributes }}
+                </div>
+                <div class="dataset-stat-label">Total Attributes</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dataset-card">
+                <div class="dataset-stat-icon"
+                     style="background:#e9f8f0;color:#28a46a;">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div class="dataset-stat-number">
+                    {{ "{:,}".format(non_stroke_count) }}
+                </div>
+                <div class="dataset-stat-label">Non-Stroke Records</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dataset-card">
+                <div class="dataset-stat-icon"
+                     style="background:#fff0ed;color:#e16b5c;">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <div class="dataset-stat-number">
+                    {{ "{:,}".format(stroke_count) }}
+                </div>
+                <div class="dataset-stat-label">Stroke Records</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CLASS DISTRIBUTION -->
+    <div class="dataset-section">
+        <div class="dataset-card">
+
+            <h5 class="dataset-section-title">
+                Class Distribution
+            </h5>
+
+            <p class="dataset-section-subtitle">
+                Perbandingan jumlah data berdasarkan kelas target stroke.
+            </p>
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-7">
+                    <div style="height:300px;">
+                        <canvas id="datasetChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">
+                                <i class="bi bi-circle-fill text-success me-2"></i>
+                                Non-Stroke
+                            </span>
+                            <strong>
+                                {{ "{:,}".format(non_stroke_count) }}
+                            </strong>
+                        </div>
+
+                        <div class="progress" style="height:9px;">
+                            <div class="progress-bar bg-success"
+                                 style="width: {{ (non_stroke_count / total_records * 100) if total_records else 0 }}%;">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">
+                            {{ "%.2f"|format(non_stroke_count / total_records * 100 if total_records else 0) }}%
+                        </small>
+                    </div>
+
+                    <div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">
+                                <i class="bi bi-circle-fill text-danger me-2"></i>
+                                Stroke
+                            </span>
+                            <strong>
+                                {{ "{:,}".format(stroke_count) }}
+                            </strong>
+                        </div>
+
+                        <div class="progress" style="height:9px;">
+                            <div class="progress-bar bg-danger"
+                                 style="width: {{ (stroke_count / total_records * 100) if total_records else 0 }}%;">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">
+                            {{ "%.2f"|format(stroke_count / total_records * 100 if total_records else 0) }}%
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="dataset-info mt-3">
+                <i class="bi bi-info-circle me-2"></i>
+                Dataset memiliki distribusi kelas yang tidak seimbang
+                (imbalanced data). Jumlah data Non-Stroke lebih banyak
+                dibandingkan data Stroke. Oleh karena itu, evaluasi
+                model perlu memperhatikan Recall, Precision, dan F1-Score,
+                tidak hanya Accuracy.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DATASET ATTRIBUTES -->
+    <div class="dataset-section">
+
+        <div class="dataset-card">
+
+            <h5 class="dataset-section-title">
+                Dataset Attributes
+            </h5>
+
+            <p class="dataset-section-subtitle">
+                Penjelasan atribut yang terdapat dalam dataset.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table dataset-table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Attribute</th>
+                            <th>Description</th>
+                            <th>Data Type</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>1</td>
+                            <td><span class="attribute-badge">id</span></td>
+                            <td>Identitas unik setiap pasien.</td>
+                            <td>Integer</td>
+                            <td>Identifier</td>
+                        </tr>
+
+                        <tr>
+                            <td>2</td>
+                            <td><span class="attribute-badge">gender</span></td>
+                            <td>Jenis kelamin pasien.</td>
+                            <td>Categorical</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>3</td>
+                            <td><span class="attribute-badge">age</span></td>
+                            <td>Usia pasien dalam tahun.</td>
+                            <td>Float</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>4</td>
+                            <td><span class="attribute-badge">hypertension</span></td>
+                            <td>Riwayat hipertensi (0 = Tidak, 1 = Ya).</td>
+                            <td>Integer</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>5</td>
+                            <td><span class="attribute-badge">heart_disease</span></td>
+                            <td>Riwayat penyakit jantung (0 = Tidak, 1 = Ya).</td>
+                            <td>Integer</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>6</td>
+                            <td><span class="attribute-badge">ever_married</span></td>
+                            <td>Status pernikahan pasien.</td>
+                            <td>Categorical</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>7</td>
+                            <td><span class="attribute-badge">work_type</span></td>
+                            <td>Jenis pekerjaan pasien.</td>
+                            <td>Categorical</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>8</td>
+                            <td><span class="attribute-badge">Residence_type</span></td>
+                            <td>Jenis tempat tinggal pasien.</td>
+                            <td>Categorical</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>9</td>
+                            <td><span class="attribute-badge">avg_glucose_level</span></td>
+                            <td>Rata-rata kadar glukosa dalam darah.</td>
+                            <td>Float</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>10</td>
+                            <td><span class="attribute-badge">bmi</span></td>
+                            <td>Body Mass Index atau indeks massa tubuh.</td>
+                            <td>Float</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>11</td>
+                            <td><span class="attribute-badge">smoking_status</span></td>
+                            <td>Status kebiasaan merokok pasien.</td>
+                            <td>Categorical</td>
+                            <td>Feature</td>
+                        </tr>
+
+                        <tr>
+                            <td>12</td>
+                            <td><span class="attribute-badge">stroke</span></td>
+                            <td>Label target (0 = Non-Stroke, 1 = Stroke).</td>
+                            <td>Integer</td>
+                            <td>Target</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DATASET PREVIEW -->
+    <div class="dataset-section">
+
+        <div class="dataset-card">
+
+            <h5 class="dataset-section-title">
+                Dataset Preview
+            </h5>
+
+            <p class="dataset-section-subtitle">
+                Sepuluh baris pertama dari dataset asli yang digunakan
+                dalam penelitian.
+            </p>
+
+            {% if dataset_preview %}
+
+            <div class="table-responsive">
+
+                <table class="table dataset-table table-hover">
+
+                    <thead>
+                        <tr>
+                            {% for column in dataset_columns %}
+                            <th>{{ column }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in dataset_preview %}
+                        <tr>
+                            {% for column in dataset_columns %}
+
+                                <td>
+                                    {% if column == "stroke" %}
+                                        {% if row[column] == 1 %}
+                                            <span class="class-badge badge-stroke">
+                                                Stroke
+                                            </span>
+                                        {% else %}
+                                            <span class="class-badge badge-normal">
+                                                Non-Stroke
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ row[column] }}
+                                    {% endif %}
+                                </td>
+
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <small class="text-muted">
+                    Menampilkan {{ dataset_preview|length }} dari
+                    {{ "{:,}".format(total_records) }} records.
+                </small>
+
+                <span class="badge bg-light text-primary">
+                    Original Dataset
+                </span>
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-warning">
+                Dataset belum berhasil dimuat. Periksa kembali lokasi
+                file CSV.
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- DATASET INFORMATION -->
+    <div class="dataset-section mb-4">
+        <div class="dataset-info">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-info-circle me-2"></i>
+                About This Dataset
+            </h6>
+
+            Dataset ini digunakan sebagai sumber data dalam penelitian
+            perbandingan algoritma K-Nearest Neighbor, Decision Tree,
+            Random Forest, dan XGBoost untuk klasifikasi risiko stroke
+            berdasarkan karakteristik pasien.
+
+            <br><br>
+
+            Halaman ini merupakan bagian dari aplikasi penelitian
+            akademik dan bukan alat diagnosis medis.
+        </div>
+    </div>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const datasetCanvas = document.getElementById("datasetChart");
+
+    if (datasetCanvas) {
+        new Chart(datasetCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Non-Stroke", "Stroke"],
+
+                datasets: [{
+                    data: [
+                        {{ non_stroke_count }},
+                        {{ stroke_count }}
+                    ],
+
+                    backgroundColor: [
+                        "#28a46a",
+                        "#e16b5c"
+                    ],
+
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    context.raw.toLocaleString("id-ID") +
+                                    " records";
+                            }
+                        }
+                    }
+                },
+
+                cutout: "68%"
+            }
+        });
+    }
+</script>
+
+{% endblock %}

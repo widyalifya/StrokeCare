@@ -1,0 +1,157 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h3 class="fw-bold">Prediction Result</h3>
+        <p class="text-muted">
+            Hasil klasifikasi berdasarkan model Machine Learning yang dipilih.
+        </p>
+    </div>
+
+    {% if result %}
+
+    <!-- Result Card -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4 text-center">
+
+            <div class="mb-3">
+                <i class="bi bi-check-circle-fill text-success"
+                   style="font-size: 55px;"></i>
+            </div>
+
+            <h5 class="fw-bold">Prediction Completed</h5>
+
+            <p class="text-muted">
+                Model: {{ result.model_name }}
+            </p>
+
+            {% if result.prediction == 1 %}
+
+                <div class="alert alert-warning rounded-4 mt-4">
+                    <h4 class="fw-bold">
+                        Model memprediksi label Stroke (1)
+                    </h4>
+                    <p class="mb-0">
+                        Data yang dimasukkan diklasifikasikan ke kelas 1
+                        oleh model penelitian.
+                    </p>
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-success rounded-4 mt-4">
+                    <h4 class="fw-bold">
+                        Model memprediksi label Non-Stroke (0)
+                    </h4>
+                    <p class="mb-0">
+                        Data yang dimasukkan diklasifikasikan ke kelas 0
+                        oleh model penelitian.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Input Data Summary -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-clipboard-data me-2 text-primary"></i>
+                Input Data Summary
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <tbody>
+                        <tr>
+                            <th>Gender</th>
+                            <td>{{ input_data.gender }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Age</th>
+                            <td>{{ input_data.age }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Hypertension</th>
+                            <td>{{ input_data.hypertension }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Heart Disease</th>
+                            <td>{{ input_data.heart_disease }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Ever Married</th>
+                            <td>{{ input_data.ever_married }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Work Type</th>
+                            <td>{{ input_data.work_type }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Residence Type</th>
+                            <td>{{ input_data.Residence_type }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Average Glucose Level</th>
+                            <td>{{ input_data.avg_glucose_level }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>BMI</th>
+                            <td>{{ input_data.bmi }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Smoking Status</th>
+                            <td>{{ input_data.smoking_status }}</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-info rounded-4">
+        Belum ada hasil prediksi. Silakan isi form prediksi terlebih dahulu.
+    </div>
+
+    {% endif %}
+
+    <!-- Disclaimer -->
+    <div class="alert alert-info border-0 rounded-4">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>Research Disclaimer:</strong>
+        Hasil ini merupakan keluaran klasifikasi model berdasarkan dataset
+        penelitian, bukan diagnosis medis atau penilaian risiko klinis.
+    </div>
+
+    <!-- Back Button -->
+    <a href="{{ url_for('prediction') }}"
+       class="btn btn-primary px-4 py-2">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to Prediction
+    </a>
+
+</div>
+
+{% endblock %}

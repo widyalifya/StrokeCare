@@ -1,0 +1,807 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .about-header {
+        margin-bottom: 28px;
+    }
+
+    .about-header h2 {
+        font-weight: 700;
+        color: #26374a;
+    }
+
+    .about-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.03);
+    }
+
+    .about-hero {
+        background: linear-gradient(120deg, #1c4e85, #347fd1);
+        color: white;
+        border-radius: 16px;
+        padding: 35px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero h3 {
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .about-hero p {
+        color: rgba(255,255,255,0.85);
+        max-width: 700px;
+        line-height: 1.8;
+        font-size: 14px;
+    }
+
+    .about-hero-icon {
+        font-size: 65px;
+        opacity: 0.9;
+    }
+
+    .about-section {
+        margin-top: 28px;
+    }
+
+    .about-section-title {
+        font-weight: 700;
+        color: #26374a;
+        margin-bottom: 7px;
+    }
+
+    .about-section-subtitle {
+        color: #8994a2;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .about-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .about-card h6 {
+        color: #34445a;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .about-card p {
+        color: #7b8794;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 0;
+    }
+
+    .algorithm-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 17px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .algorithm-item:last-child {
+        border-bottom: none;
+    }
+
+    .algorithm-number {
+        min-width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #edf5ff;
+        color: #3985c8;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .algorithm-item h6 {
+        margin-bottom: 5px;
+    }
+
+    .algorithm-item p {
+        margin: 0;
+        color: #7b8794;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .workflow-step {
+        text-align: center;
+        padding: 18px 10px;
+        background: #f8faff;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .workflow-step .step-number {
+        width: 35px;
+        height: 35px;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #3985c8;
+        color: white;
+        border-radius: 50%;
+        font-weight: 700;
+    }
+
+    .workflow-step h6 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .workflow-step p {
+        font-size: 11px;
+        color: #8994a2;
+        line-height: 1.6;
+    }
+
+    .about-disclaimer {
+        background: #fff8e8;
+        border: 1px solid #f5e5bb;
+        color: #806b3e;
+        border-radius: 12px;
+        padding: 20px;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .about-tag {
+        display: inline-block;
+        background: #edf5ff;
+        color: #3985c8;
+        padding: 6px 11px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 4px 3px 4px 0;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="about-header">
+        <h2>About Research</h2>
+        <p class="text-muted mb-0">
+            Informasi mengenai proyek penelitian dan sistem
+            klasifikasi risiko stroke.
+        </p>
+    </div>
+
+    <!-- HERO SECTION -->
+    <div class="about-hero">
+        <div class="row align-items-center">
+
+            <div class="col-lg-9">
+                <span class="badge bg-light text-primary mb-3">
+                    DATA MINING PROJECT
+                </span>
+
+                <h3>StrokeCare Prediction System</h3>
+
+                <p>
+                    StrokeCare merupakan aplikasi berbasis web yang
+                    dikembangkan sebagai implementasi penelitian
+                    Data Mining untuk membandingkan kinerja beberapa
+                    algoritma Machine Learning dalam klasifikasi
+                    risiko stroke berdasarkan karakteristik pasien.
+                </p>
+
+                <div class="mt-3">
+                    <span class="about-tag">Machine Learning</span>
+                    <span class="about-tag">Data Mining</span>
+                    <span class="about-tag">Classification</span>
+                    <span class="about-tag">Flask</span>
+                </div>
+            </div>
+
+            <div class="col-lg-3 text-center d-none d-lg-block">
+                <i class="bi bi-heart-pulse about-hero-icon"></i>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RESEARCH BACKGROUND -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Research Background</h5>
+
+        <p class="about-section-subtitle">
+            Latar belakang pengembangan penelitian StrokeCare.
+        </p>
+
+        <div class="about-card">
+            <p>
+                Stroke merupakan salah satu permasalahan kesehatan
+                yang memerlukan perhatian karena dapat berdampak
+                terhadap kualitas hidup seseorang.
+
+                <br><br>
+
+                Perkembangan teknologi Machine Learning memberikan
+                peluang untuk mengolah data dan menemukan pola
+                berdasarkan karakteristik yang tersedia.
+
+                <br><br>
+
+                Penelitian ini berfokus pada perbandingan kinerja
+                algoritma K-Nearest Neighbor, Decision Tree,
+                Random Forest, dan XGBoost dalam melakukan
+                klasifikasi terhadap data stroke.
+
+                <br><br>
+
+                Melalui penelitian ini, dilakukan pengujian dan
+                evaluasi untuk mengetahui perbedaan performa
+                masing-masing algoritma berdasarkan sejumlah
+                metrik evaluasi klasifikasi.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- RESEARCH OBJECTIVES -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Research Objectives</h5>
+
+        <p class="about-section-subtitle">
+            Tujuan yang ingin dicapai melalui penelitian ini.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <div class="about-icon"
+                         style="background:#eaf3ff;color:#3985c8;">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+
+                    <h6>Membandingkan Algoritma</h6>
+
+                    <p>
+                        Membandingkan kinerja empat algoritma
+                        Machine Learning dalam klasifikasi
+                        data stroke.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <div class="about-icon"
+                         style="background:#e9f8f0;color:#28a46a;">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+
+                    <h6>Mengevaluasi Performa</h6>
+
+                    <p>
+                        Mengukur performa model menggunakan
+                        Accuracy, Precision, Recall,
+                        F1-Score, dan ROC-AUC.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <div class="about-icon"
+                         style="background:#f1edff;color:#8065c9;">
+                        <i class="bi bi-window"></i>
+                    </div>
+
+                    <h6>Mengembangkan Aplikasi</h6>
+
+                    <p>
+                        Mengimplementasikan model Machine Learning
+                        ke dalam aplikasi web berbasis Flask.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RESEARCH METHODOLOGY -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Research Methodology</h5>
+
+        <p class="about-section-subtitle">
+            Gambaran tahapan penelitian yang dilakukan.
+        </p>
+
+        <div class="about-card">
+
+            <div class="row g-3">
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <h6>Data Collection</h6>
+                        <p>Pengumpulan dataset stroke.</p>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <h6>Preprocessing</h6>
+                        <p>Pembersihan dan persiapan data.</p>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <h6>Data Splitting</h6>
+                        <p>Pembagian data training dan testing.</p>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <h6>Model Training</h6>
+                        <p>Pelatihan empat algoritma.</p>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">5</div>
+                        <h6>Evaluation</h6>
+                        <p>Pengukuran performa model.</p>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="workflow-step">
+                        <div class="step-number">6</div>
+                        <h6>Implementation</h6>
+                        <p>Integrasi model ke aplikasi web.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ALGORITHMS -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">
+            Machine Learning Algorithms
+        </h5>
+
+        <p class="about-section-subtitle">
+            Algoritma yang digunakan dalam penelitian.
+        </p>
+
+        <div class="about-card">
+
+            <div class="algorithm-item">
+                <div class="algorithm-number">01</div>
+
+                <div>
+                    <h6>K-Nearest Neighbor (KNN)</h6>
+                    <p>
+                        Algoritma klasifikasi yang menentukan kelas
+                        berdasarkan kedekatan data dengan sejumlah
+                        tetangga terdekat.
+                    </p>
+                </div>
+            </div>
+
+            <div class="algorithm-item">
+                <div class="algorithm-number">02</div>
+
+                <div>
+                    <h6>Decision Tree</h6>
+                    <p>
+                        Algoritma yang membentuk struktur pohon
+                        keputusan berdasarkan aturan pemisahan
+                        fitur untuk menghasilkan klasifikasi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="algorithm-item">
+                <div class="algorithm-number">03</div>
+
+                <div>
+                    <h6>Random Forest</h6>
+                    <p>
+                        Algoritma ensemble yang menggabungkan
+                        beberapa pohon keputusan untuk menghasilkan
+                        prediksi klasifikasi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="algorithm-item">
+                <div class="algorithm-number">04</div>
+
+                <div>
+                    <h6>XGBoost</h6>
+                    <p>
+                        Algoritma gradient boosting yang membangun
+                        model secara bertahap untuk meningkatkan
+                        kemampuan prediksi.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+<!-- EXPERIMENTAL RESULTS -->
+<div class="about-section">
+
+    <h5 class="about-section-title">Experimental Results</h5>
+
+    <p class="about-section-subtitle">
+        Ringkasan hasil eksperimen dan perbandingan performa
+        algoritma Machine Learning.
+    </p>
+
+    {% if evaluation_data %}
+
+    {% set best = namespace(
+        accuracy=0,
+        accuracy_model='',
+        recall=0,
+        recall_model='',
+        f1_score=0,
+        f1_model=''
+    ) %}
+
+    {% for name, metrics in evaluation_data.items() %}
+
+        {% if metrics.accuracy > best.accuracy %}
+            {% set best.accuracy = metrics.accuracy %}
+            {% set best.accuracy_model = name %}
+        {% endif %}
+
+        {% if metrics.recall > best.recall %}
+            {% set best.recall = metrics.recall %}
+            {% set best.recall_model = name %}
+        {% endif %}
+
+        {% if metrics.f1_score > best.f1_score %}
+            {% set best.f1_score = metrics.f1_score %}
+            {% set best.f1_model = name %}
+        {% endif %}
+
+    {% endfor %}
+
+    <!-- BEST PERFORMANCE CARDS -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-lg-4 col-md-6">
+            <div class="about-card">
+                <div class="about-icon"
+                     style="background:#eaf3ff;color:#3985c8;">
+                    <i class="bi bi-bullseye"></i>
+                </div>
+                <p>Best Accuracy</p>
+                <h3 class="fw-bold text-dark">
+                    {{ "%.2f"|format(best.accuracy * 100) }}%
+                </h3>
+                <span class="about-tag">
+                    {{ best.accuracy_model }}
+                </span>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="about-card">
+                <div class="about-icon"
+                     style="background:#e9f8f0;color:#28a46a;">
+                    <i class="bi bi-search"></i>
+                </div>
+                <p>Best Recall</p>
+                <h3 class="fw-bold text-dark">
+                    {{ "%.2f"|format(best.recall * 100) }}%
+                </h3>
+                <span class="about-tag">
+                    {{ best.recall_model }}
+                </span>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="about-card">
+                <div class="about-icon"
+                     style="background:#f1edff;color:#8065c9;">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <p>Best F1-Score</p>
+                <h3 class="fw-bold text-dark">
+                    {{ "%.2f"|format(best.f1_score * 100) }}%
+                </h3>
+                <span class="about-tag">
+                    {{ best.f1_model }}
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EXPERIMENT COMPARISON TABLE -->
+    <div class="about-card">
+
+        <h6>Model Performance Comparison</h6>
+
+        <p class="mb-3">
+            Perbandingan hasil evaluasi dari setiap algoritma
+            berdasarkan metrik pengujian.
+        </p>
+
+        <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>ROC-AUC</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for name, metrics in evaluation_data.items() %}
+                    <tr>
+                        <td><strong>{{ name }}</strong></td>
+                        <td>{{ "%.2f"|format(metrics.accuracy * 100) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.precision * 100) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.recall * 100) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.f1_score * 100) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.roc_auc * 100) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- EXPERIMENT ANALYSIS -->
+    <div class="about-card mt-3">
+
+        <h6>
+            <i class="bi bi-lightbulb me-2"
+               style="color:#3985c8;"></i>
+            Experimental Analysis
+        </h6>
+
+        <p>
+            Berdasarkan hasil eksperimen, setiap algoritma
+            menunjukkan karakteristik performa yang berbeda.
+            {{ best.accuracy_model }} memperoleh Accuracy tertinggi
+            sebesar {{ "%.2f"|format(best.accuracy * 100) }}%,
+            sedangkan {{ best.recall_model }} menghasilkan Recall
+            tertinggi sebesar {{ "%.2f"|format(best.recall * 100) }}%.
+            Sementara itu, {{ best.f1_model }} memperoleh F1-Score
+            tertinggi sebesar {{ "%.2f"|format(best.f1_score * 100) }}%.
+        </p>
+
+        <p class="mt-3">
+            Perbedaan hasil tersebut menunjukkan bahwa pemilihan
+            model perlu mempertimbangkan tujuan evaluasi.
+            Karena dataset memiliki distribusi kelas yang tidak
+            seimbang, Accuracy tidak dapat digunakan sebagai
+            satu-satunya indikator performa. Recall, Precision,
+            F1-Score, dan ROC-AUC juga perlu diperhatikan.
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+        Data evaluasi belum tersedia. Periksa kembali file
+        model_evaluation.json.
+    </div>
+
+    {% endif %}
+
+</div>
+
+    <!-- EVALUATION METRICS -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Evaluation Metrics</h5>
+
+        <p class="about-section-subtitle">
+            Parameter yang digunakan untuk mengevaluasi model.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <h6>Accuracy</h6>
+                    <p>
+                        Mengukur proporsi seluruh prediksi
+                        yang benar dibandingkan jumlah data.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <h6>Precision</h6>
+                    <p>
+                        Mengukur proporsi prediksi positif
+                        yang benar-benar termasuk kelas positif.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <h6>Recall</h6>
+                    <p>
+                        Mengukur kemampuan model mengenali
+                        data yang benar-benar termasuk kelas positif.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <h6>F1-Score</h6>
+                    <p>
+                        Mengukur keseimbangan antara
+                        Precision dan Recall.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="about-card">
+                    <h6>ROC-AUC</h6>
+                    <p>
+                        Mengukur kemampuan model membedakan
+                        kelas berdasarkan berbagai threshold.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DATASET INFORMATION -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Dataset Information</h5>
+
+        <p class="about-section-subtitle">
+            Sumber data yang digunakan dalam penelitian.
+        </p>
+
+        <div class="about-card">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <p class="mb-1">Dataset Name</p>
+                    <h6>Healthcare Stroke Dataset</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="mb-1">Total Records</p>
+                    <h6>5,110 Records</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="mb-1">Total Attributes</p>
+                    <h6>12 Attributes</h6>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <p>
+                Dataset berisi karakteristik pasien seperti usia,
+                jenis kelamin, hipertensi, penyakit jantung,
+                status pekerjaan, kadar glukosa, BMI, dan status
+                merokok. Atribut stroke digunakan sebagai target
+                klasifikasi.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- TECHNOLOGY -->
+    <div class="about-section">
+
+        <h5 class="about-section-title">Technology Stack</h5>
+
+        <p class="about-section-subtitle">
+            Teknologi yang digunakan dalam pengembangan aplikasi.
+        </p>
+
+        <div class="about-card">
+
+            <span class="about-tag">Python</span>
+            <span class="about-tag">Flask</span>
+            <span class="about-tag">Pandas</span>
+            <span class="about-tag">Scikit-learn</span>
+            <span class="about-tag">XGBoost</span>
+            <span class="about-tag">Bootstrap 5</span>
+            <span class="about-tag">Chart.js</span>
+            <span class="about-tag">HTML</span>
+            <span class="about-tag">CSS</span>
+            <span class="about-tag">JavaScript</span>
+
+        </div>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="about-section mb-4">
+
+        <div class="about-disclaimer">
+
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Research Disclaimer
+            </h6>
+
+            StrokeCare merupakan aplikasi prototipe untuk
+            keperluan penelitian akademik dan pembelajaran
+            Machine Learning.
+
+            <br><br>
+
+            Hasil klasifikasi yang ditampilkan merupakan
+            keluaran model berdasarkan data yang dimasukkan.
+            Hasil tersebut bukan diagnosis medis dan tidak
+            dapat menggantikan pemeriksaan atau konsultasi
+            dengan tenaga kesehatan profesional.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

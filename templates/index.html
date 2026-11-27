@@ -1,0 +1,590 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | StrokeCare{% endblock %}
+{% block page_heading %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+<div class="mb-4">
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="page-description">
+        Welcome to StrokeCare. Monitor and explore the stroke prediction research system.
+    </p>
+</div>
+
+<!-- Hero Section -->
+<div class="hero-card mb-4">
+    <div class="position-relative" style="z-index: 2;">
+        <span class="badge bg-light text-primary mb-3">
+            MACHINE LEARNING PROJECT
+        </span>
+
+        <h2>Stroke Prediction System</h2>
+
+        <p>
+            An intelligent research platform to explore stroke classification
+            using patient characteristics and machine learning algorithms.
+        </p>
+
+        <a href="{{ url_for('prediction') }}" class="btn-primary-custom">
+            Start Prediction
+            <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+    </div>
+
+    <i class="bi bi-heart-pulse-fill hero-icon"></i>
+</div>
+
+<!-- General Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <p class="stat-label">Machine Learning Algorithms</p>
+           <h3 class="stat-value">04</h3>
+        <p class="stat-note">KNN, Decision Tree, Random Forest, XGBoost</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-list-columns"></i>
+            </div>
+            <p class="stat-label">Prediction Features</p>
+            <h3 class="stat-value">10</h3>
+            <p class="stat-note">Patient characteristics</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-database"></i>
+            </div>
+            <p class="stat-label">Research Dataset</p>
+            <h3 class="stat-value">01</h3>
+            <p class="stat-note">Stroke Prediction Dataset</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main Statistics -->
+
+<div class="mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">Main Statistics</h5>
+        <p class="text-secondary small mb-0">
+            Overview of the best classification model performance
+        </p>
+    </div>
+
+    {% set ns = namespace(
+        best_recall=0,
+        recall_model='-',
+        best_accuracy=0,
+        accuracy_model='-',
+        best_f1=0,
+        f1_model='-'
+    ) %}
+
+    {% for name, metrics in evaluation_data.items() %}
+
+        {% if metrics.recall > ns.best_recall %}
+            {% set ns.best_recall = metrics.recall %}
+            {% set ns.recall_model = name %}
+        {% endif %}
+
+        {% if metrics.accuracy > ns.best_accuracy %}
+            {% set ns.best_accuracy = metrics.accuracy %}
+            {% set ns.accuracy_model = name %}
+        {% endif %}
+
+        {% if metrics.f1_score > ns.best_f1 %}
+            {% set ns.best_f1 = metrics.f1_score %}
+            {% set ns.f1_model = name %}
+        {% endif %}
+
+    {% endfor %}
+
+    <div class="row g-3 mb-4">
+
+        <!-- Best Recall -->
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="bi bi-search"></i>
+                </div>
+
+                <p class="stat-label">Best Recall</p>
+
+                <h3 class="stat-value">
+                    {{ "%.2f"|format(ns.best_recall * 100) }}%
+                </h3>
+
+                <p class="stat-note">
+                    {{ ns.recall_model }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Best Accuracy -->
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="bi bi-bullseye"></i>
+                </div>
+
+                <p class="stat-label">Best Accuracy</p>
+
+                <h3 class="stat-value">
+                    {{ "%.2f"|format(ns.best_accuracy * 100) }}%
+                </h3>
+
+                <p class="stat-note">
+                    {{ ns.accuracy_model }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Best F1-Score -->
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+
+                <p class="stat-label">Best F1-Score</p>
+
+                <h3 class="stat-value">
+                    {{ "%.2f"|format(ns.best_f1 * 100) }}%
+                </h3>
+
+                <p class="stat-note">
+                    {{ ns.f1_model }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Total Algorithms -->
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="bi bi-cpu"></i>
+                </div>
+
+                <p class="stat-label">Total Algorithms</p>
+
+                <h3 class="stat-value">
+                    {{ evaluation_data|length }}
+                </h3>
+
+                <p class="stat-note">
+                    Models evaluated
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-3">
+
+        <div class="col-lg-8">
+            <div class="content-card h-100">
+                <h5 class="fw-bold mb-1">Model Comparison</h5>
+                <p class="text-secondary small mb-3">
+                    Recall as the primary metric, supported by Accuracy, Precision, and F1-Score
+                </p>
+
+                <div style="height: 320px; position: relative;">
+                    <canvas id="performanceChart"></canvas>
+
+                    <div id="performancePlaceholder"
+                         class="position-absolute top-50 start-50 translate-middle text-center text-secondary small">
+                        <i class="bi bi-bar-chart-line fs-2 d-block mb-2"></i>
+                        Evaluation data will appear here
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="content-card h-100">
+                <h5 class="fw-bold mb-1">Dataset Distribution</h5>
+                <p class="text-secondary small mb-3">
+                    Stroke and non-stroke classes
+                </p>
+
+                <div style="height: 260px; position: relative;">
+                    <canvas id="datasetChart"></canvas>
+
+                    <div id="datasetPlaceholder"
+                         class="position-absolute top-50 start-50 translate-middle text-center text-secondary small">
+                        <i class="bi bi-pie-chart fs-2 d-block mb-2"></i>
+                        Dataset information will appear here
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Algorithms -->
+<div class="mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">Machine Learning Algorithms</h5>
+        <p class="text-secondary small mb-0">
+            Algorithms used in this research
+        </p>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="algorithm-card">
+                <i class="bi bi-diagram-3"></i>
+                <h6>K-Nearest Neighbor</h6>
+                <p>
+                    Classifies data based on the nearest neighboring observations.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="col-md-4">
+            <div class="algorithm-card">
+                <i class="bi bi-lightning-charge"></i>
+                <h6>XGBoost</h6>
+                <p>
+                    Uses gradient boosting to improve classification
+                    performance through sequential decision trees.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="col-md-4">
+            <div class="algorithm-card">
+                <i class="bi bi-diagram-2"></i>
+                <h6>Decision Tree</h6>
+                <p>
+                    Uses a tree-like decision structure to classify patient characteristics.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="algorithm-card">
+                <i class="bi bi-tree"></i>
+                <h6>Random Forest</h6>
+                <p>
+                    Combines multiple decision trees to produce classification results.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Research Information -->
+
+
+<!-- Model Testing Checklist -->
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Model Testing Checklist</h5>
+            <p class="text-secondary small mb-0">
+                Track the prediction testing progress of each algorithm
+            </p>
+        </div>
+        <i class="bi bi-clipboard-check text-primary fs-3"></i>
+    </div>
+
+    <div class="progress mb-3" style="height: 8px;">
+        <div id="testingProgress"
+             class="progress-bar bg-primary"
+             style="width: 0%">
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between mb-3">
+        <small class="text-secondary">
+            Testing Progress
+        </small>
+        <small class="fw-bold" id="testingCount">0/4 Completed</small>
+    </div>
+
+    <div class="row g-3">
+
+        {% for model in ["Decision Tree", "KNN", "Random Forest", "XGBoost"] %}
+
+        <div class="col-md-6">
+            <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center">
+
+                <div>
+                    <h6 class="fw-semibold mb-1">{{ model }}</h6>
+                    <small class="text-secondary model-status">
+                        Not Tested
+                    </small>
+                </div>
+
+                <div class="form-check">
+                    <input
+                        class="form-check-input model-check"
+                        type="checkbox"
+                        value="{{ model }}"
+                        id="check-{{ loop.index }}"
+                    >
+                    <label class="form-check-label"
+                           for="check-{{ loop.index }}">
+                        Tested
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkboxes = document.querySelectorAll(".model-check");
+    const progress = document.getElementById("testingProgress");
+    const count = document.getElementById("testingCount");
+
+    // Load checklist status
+    const saved = JSON.parse(
+        localStorage.getItem("strokeModelTesting") || "{}"
+    );
+
+    checkboxes.forEach((checkbox, index) => {
+        checkbox.checked = saved[checkbox.value] || false;
+    });
+
+    function updateChecklist() {
+
+        let completed = 0;
+
+        checkboxes.forEach(checkbox => {
+
+            const status = checkbox.closest(".border")
+                .querySelector(".model-status");
+
+            if (checkbox.checked) {
+                completed++;
+                status.textContent = "Tested";
+                status.classList.add("text-success");
+                status.classList.remove("text-secondary");
+            } else {
+                status.textContent = "Not Tested";
+                status.classList.remove("text-success");
+                status.classList.add("text-secondary");
+            }
+
+        });
+
+        const percentage = (completed / checkboxes.length) * 100;
+
+        progress.style.width = percentage + "%";
+        count.textContent = completed + "/4 Completed";
+
+        const statusData = {};
+
+        checkboxes.forEach(checkbox => {
+            statusData[checkbox.value] = checkbox.checked;
+        });
+
+        localStorage.setItem(
+            "strokeModelTesting",
+            JSON.stringify(statusData)
+        );
+    }
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", updateChecklist);
+    });
+
+    updateChecklist();
+
+});
+</script>
+
+
+<div class="content-card">
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-info-circle text-primary fs-5"></i>
+        <h5 class="fw-bold mb-0">Research Information</h5>
+    </div>
+
+    <p class="text-secondary small mb-3" style="line-height: 1.9;">
+    This project focuses on classifying stroke risk based on patient
+    characteristics using four machine learning algorithms:
+    K-Nearest Neighbor (KNN), Decision Tree, Random Forest, and XGBoost.
+    The research compares the classification performance of these
+    algorithms using Accuracy, Precision, Recall, and F1-Score.
+    </p>
+
+    <div class="alert alert-info small mb-0">
+        <i class="bi bi-shield-check me-2"></i>
+        This platform is developed for academic research purposes.
+        Its predictions are not a medical diagnosis.
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Model Performance Chart
+    const evaluationData = {{ evaluation_data | tojson }};
+
+    const modelNames = Object.keys(evaluationData);
+
+    const performanceCanvas = document.getElementById('performanceChart');
+
+    // Sembunyikan placeholder jika data tersedia
+    if (modelNames.length > 0) {
+        document.getElementById('performancePlaceholder').style.display = 'none';
+    }
+
+    // Membuat grafik perbandingan model
+    new Chart(performanceCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: modelNames,
+
+            datasets: [
+        {
+            label: 'Recall (Primary Metric)',
+            data: modelNames.map(name =>
+                evaluationData[name].recall * 100
+            ),
+            backgroundColor: '#7654c8'
+        },
+        {
+            label: 'Accuracy',
+            data: modelNames.map(name =>
+                evaluationData[name].accuracy * 100
+            ),
+            backgroundColor: '#4e79d9'
+        },
+        {
+            label: 'Precision',
+            data: modelNames.map(name =>
+                evaluationData[name].precision * 100
+            ),
+            backgroundColor: '#35b58a'
+        },
+        {
+            label: 'F1-Score',
+            data: modelNames.map(name =>
+                evaluationData[name].f1_score * 100
+            ),
+            backgroundColor: '#f0a34a'
+        }
+]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+
+   
+// Dataset Distribution Chart
+
+const datasetDistribution = {{ dataset_distribution | tojson }};
+
+const datasetCanvas = document.getElementById('datasetChart');
+
+const distributionLabels = ['Non-Stroke', 'Stroke'];
+
+const distributionValues = [
+    datasetDistribution['Non-Stroke'] || 0,
+    datasetDistribution['Stroke'] || 0
+];
+
+// Sembunyikan placeholder jika data tersedia
+if (distributionValues.some(value => value > 0)) {
+    document.getElementById('datasetPlaceholder').style.display = 'none';
+}
+
+new Chart(datasetCanvas, {
+    type: 'doughnut',
+
+    data: {
+        labels: distributionLabels,
+
+        datasets: [{
+            data: distributionValues,
+            backgroundColor: ['#4e79d9', '#f0a34a'],
+            borderWidth: 0
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: 'bottom'
+            },
+
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.label + ': ' +
+                            context.raw.toLocaleString('id-ID') + ' data';
+                    }
+                }
+            }
+        }
+    }
+});
+
+</script>
+
+
+{% endblock %}

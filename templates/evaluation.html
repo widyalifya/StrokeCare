@@ -1,0 +1,271 @@
+
+{% extends "base.html" %}
+
+{% block title %}Model Evaluation | StrokeCare{% endblock %}
+{% block page_heading %}Model Evaluation{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+<div class="mb-4">
+    <h1 class="page-title">Model Evaluation</h1>
+    <p class="page-description">
+        Compare the performance of machine learning algorithms
+        used in the stroke classification research.
+    </p>
+</div>
+
+<!-- Evaluation Information -->
+<div class="content-card mb-4">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <i class="bi bi-info-circle text-primary fs-5"></i>
+        <h5 class="fw-bold mb-0">Evaluation Overview</h5>
+    </div>
+
+    <p class="text-secondary small mb-0" style="line-height: 1.9;">
+        This evaluation compares four machine learning algorithms
+        using Accuracy, Precision, Recall, F1-Score, and ROC-AUC.
+        Recall is prioritized because the dataset contains an
+        imbalanced number of stroke and non-stroke cases.
+    </p>
+</div>
+
+{% set ns = namespace(
+    best_recall=0,
+    recall_model='-',
+    best_accuracy=0,
+    accuracy_model='-'
+) %}
+
+{% for name, metrics in evaluation_data.items() %}
+
+    {% if metrics.recall > ns.best_recall %}
+        {% set ns.best_recall = metrics.recall %}
+        {% set ns.recall_model = name %}
+    {% endif %}
+
+    {% if metrics.accuracy > ns.best_accuracy %}
+        {% set ns.best_accuracy = metrics.accuracy %}
+        {% set ns.accuracy_model = name %}
+    {% endif %}
+
+{% endfor %}
+
+<!-- Main Evaluation Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <p class="stat-label">Best Recall</p>
+
+            <h3 class="stat-value">
+                {{ "%.2f"|format(ns.best_recall * 100) }}%
+            </h3>
+
+            <p class="stat-note">{{ ns.recall_model }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="bi bi-bullseye"></i>
+            </div>
+
+            <p class="stat-label">Best Accuracy</p>
+
+            <h3 class="stat-value">
+                {{ "%.2f"|format(ns.best_accuracy * 100) }}%
+            </h3>
+
+            <p class="stat-note">{{ ns.accuracy_model }}</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Model Comparison Table -->
+<div class="content-card mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">Model Performance Comparison</h5>
+        <p class="text-secondary small mb-0">
+            Detailed evaluation results of each algorithm
+        </p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>ROC-AUC</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for name, metrics in evaluation_data.items() %}
+                <tr>
+                    <td class="fw-semibold">{{ name }}</td>
+
+                    <td>
+                        {{ "%.2f"|format(metrics.accuracy * 100) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(metrics.precision * 100) }}%
+                    </td>
+
+                    <td class="fw-bold text-primary">
+                        {{ "%.2f"|format(metrics.recall * 100) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(metrics.f1_score * 100) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(metrics.roc_auc * 100) }}%
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-secondary">
+                        Evaluation data is not available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <p class="text-secondary small mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Recall is highlighted as the primary evaluation metric.
+    </p>
+
+</div>
+
+<!-- Performance Chart -->
+<div class="content-card mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">Performance Visualization</h5>
+        <p class="text-secondary small mb-0">
+            Comparison of evaluation metrics across all algorithms
+        </p>
+    </div>
+
+    <div style="height: 350px; position: relative;">
+        <canvas id="evaluationChart"></canvas>
+    </div>
+
+</div>
+
+<!-- Research Notes -->
+<div class="content-card">
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-clipboard-data text-primary fs-5"></i>
+        <h5 class="fw-bold mb-0">Evaluation Notes</h5>
+    </div>
+
+    <p class="text-secondary small" style="line-height: 1.9;">
+        Recall is used as the primary evaluation metric to assess
+        how well each algorithm identifies positive stroke cases.
+        Accuracy, Precision, F1-Score, and ROC-AUC are also considered
+        to provide a more comprehensive comparison.
+    </p>
+
+    <div class="alert alert-info small mb-0">
+        <i class="bi bi-shield-check me-2"></i>
+        This evaluation is intended for academic research purposes
+        and does not represent clinical performance or medical diagnosis.
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const evaluationData = {{ evaluation_data | tojson }};
+
+    const modelNames = Object.keys(evaluationData);
+
+    const chartCanvas = document.getElementById('evaluationChart');
+
+    new Chart(chartCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: modelNames,
+
+            datasets: [
+                {
+                    label: 'Recall (Primary Metric)',
+                    data: modelNames.map(name =>
+                        evaluationData[name].recall * 100
+                    ),
+                    backgroundColor: '#7654c8'
+                },
+                {
+                    label: 'Accuracy',
+                    data: modelNames.map(name =>
+                        evaluationData[name].accuracy * 100
+                    ),
+                    backgroundColor: '#4e79d9'
+                },
+                {
+                    label: 'Precision',
+                    data: modelNames.map(name =>
+                        evaluationData[name].precision * 100
+                    ),
+                    backgroundColor: '#35b58a'
+                },
+                {
+                    label: 'F1-Score',
+                    data: modelNames.map(name =>
+                        evaluationData[name].f1_score * 100
+                    ),
+                    backgroundColor: '#f0a34a'
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

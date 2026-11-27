@@ -1,0 +1,854 @@
+
+/* =====================================
+   GLOBAL STYLE
+===================================== */
+
+:root {
+    --navy: #142d4e;
+    --navy-light: #1d416b;
+    --blue: #3478f6;
+    --blue-light: #eaf2ff;
+    --background: #f5f7fb;
+    --text: #26364a;
+    --muted: #8491a5;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* =====================================
+   APP LAYOUT
+===================================== */
+
+.app-wrapper {
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 255px;
+    height: 100vh;
+    background: var(--navy);
+    color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+}
+
+.main-area {
+    margin-left: 255px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =====================================
+   BRAND
+===================================== */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+    margin-bottom: 48px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #3478f6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.brand h5 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.brand h5 span {
+    color: #72b8ff;
+}
+
+.brand small {
+    font-size: 10px;
+    color: #a9bbd0;
+}
+
+/* =====================================
+   SIDEBAR NAVIGATION
+===================================== */
+
+.sidebar-label {
+    color: #8297b0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    padding: 0 12px;
+    margin-bottom: 15px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-link-custom {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #b7c6d9;
+    padding: 13px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.nav-link-custom i {
+    font-size: 17px;
+}
+
+.nav-link-custom:hover {
+    color: white;
+    background: var(--navy-light);
+}
+
+.nav-link-custom.active {
+    color: white;
+    background: var(--blue);
+    box-shadow: 0 5px 15px rgba(52, 120, 246, 0.25);
+}
+
+/* =====================================
+   SIDEBAR BOTTOM
+===================================== */
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1d416b;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.sidebar-info i {
+    font-size: 21px;
+    color: #7cbaff;
+}
+
+.sidebar-info strong,
+.sidebar-info small {
+    display: block;
+}
+
+.sidebar-info strong {
+    font-size: 11px;
+}
+
+.sidebar-info small {
+    color: #a9bbd0;
+    font-size: 10px;
+}
+
+.sidebar-bottom p {
+    color: #8297b0;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* =====================================
+   TOPBAR
+===================================== */
+
+.topbar {
+    min-height: 83px;
+    background: white;
+    border-bottom: 1px solid #edf0f5;
+    padding: 15px 35px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.topbar-subtitle {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.topbar h6 {
+    font-weight: 600;
+    font-size: 15px;
+    margin: 3px 0 0;
+}
+
+.topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--blue-light);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+.profile-text strong,
+.profile-text small {
+    display: block;
+}
+
+.profile-text strong {
+    font-size: 11px;
+}
+
+.profile-text small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.menu-toggle {
+    display: none;
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    color: var(--navy);
+}
+
+/* =====================================
+   CONTENT
+===================================== */
+
+.content-area {
+    padding: 32px 35px;
+    flex: 1;
+}
+
+.page-title {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.page-description {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 28px;
+}
+
+/* =====================================
+   DASHBOARD CARDS
+===================================== */
+
+.stat-card,
+.content-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 15px;
+    padding: 22px;
+    height: 100%;
+    box-shadow: 0 3px 12px rgba(26, 48, 80, 0.025);
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 20px;
+    margin-bottom: 17px;
+}
+
+.stat-icon.blue {
+    background: #eaf2ff;
+    color: #3478f6;
+}
+
+.stat-icon.green {
+    background: #e6f8f1;
+    color: #20a779;
+}
+
+.stat-icon.purple {
+    background: #f1ebff;
+    color: #8b63d9;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.hero-card {
+    background: linear-gradient(120deg, #173c68, #3478f6);
+    border-radius: 17px;
+    color: white;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-card h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.hero-card p {
+    color: #dceaff;
+    font-size: 12px;
+    line-height: 1.9;
+    max-width: 560px;
+}
+
+.hero-icon {
+    position: absolute;
+    right: 45px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    color: rgba(255, 255, 255, 0.15);
+}
+
+.btn-primary-custom {
+    background: white;
+    color: var(--blue);
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    display: inline-block;
+    transition: 0.2s;
+}
+
+.btn-primary-custom:hover {
+    background: #edf4ff;
+    color: var(--navy);
+}
+
+/* =====================================
+   ALGORITHM CARDS
+===================================== */
+
+.algorithm-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    transition: 0.2s;
+}
+
+.algorithm-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(26, 48, 80, 0.07);
+}
+
+.algorithm-card i {
+    font-size: 23px;
+    color: var(--blue);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.algorithm-card h6 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.algorithm-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.main-footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 10px;
+    border-top: 1px solid #edf0f5;
+    background: white;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .topbar {
+        padding: 15px 18px;
+    }
+
+    .content-area {
+        padding: 22px 18px;
+    }
+
+    .hero-card {
+        padding: 25px;
+    }
+
+    .hero-icon {
+        display: none;
+    }
+
+    .profile-text {
+        display: none;
+    }
+}
+
+
+/* ==========================================
+   STROKECARE FLOATING CHATBOT
+========================================== */
+
+.chatbot-widget {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 9999;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Floating Button */
+
+.chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: #3478f6;
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 5px 20px rgba(52, 120, 246, 0.35);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.chatbot-toggle:hover {
+    background: #2464d8;
+    transform: translateY(-4px);
+}
+
+/* Chat Window */
+
+.chatbot-window {
+    display: none;
+    position: absolute;
+    bottom: 75px;
+    right: 0;
+    width: 370px;
+    height: 500px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    flex-direction: column;
+    border: 1px solid #e8edf5;
+}
+
+.chatbot-window.active {
+    display: flex;
+}
+
+/* Header */
+
+.chatbot-header {
+    background: #173253;
+    color: white;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chatbot-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chatbot-avatar {
+    width: 42px;
+    height: 42px;
+    background: #3478f6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.chatbot-header h6 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chatbot-header small {
+    font-size: 10px;
+    color: #d1e2f8;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #35d39a;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.chatbot-header button {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 17px;
+}
+
+/* Messages */
+.chatbot-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #f5f7fb;
+}
+
+.chat-message {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.message-avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: #3478f6;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+/* Pesan dari chatbot */
+.chat-message.bot-message {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.chat-message.bot-message .message-content {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: calc(100% - 39px);
+    padding: 13px 15px;
+    border-radius: 4px 13px 13px 13px;
+    background: white;
+    color: #344054;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.7;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.chat-message.bot-message .message-content p {
+    margin: 8px 0 0;
+    padding: 0;
+    text-align: left;
+    line-height: 1.7;
+}
+
+/* Input */
+
+.chatbot-input-area {
+    display: flex;
+    gap: 9px;
+    padding: 12px;
+    background: white;
+    border-top: 1px solid #edf0f5;
+}
+
+.chatbot-input-area input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #e1e7ef;
+    border-radius: 10px;
+    padding: 11px;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.chatbot-input-area input:focus {
+    border-color: #3478f6;
+}
+
+
+/* Tombol kirim chatbot */
+.chatbot-input-area .chatbot-send-btn {
+    appearance: none;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 11px;
+    background: #3478f6;
+    color: #ffffff;
+    font-size: 17px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.chatbot-input-area .chatbot-send-btn i {
+    color: #ffffff;
+}
+
+.chatbot-input-area .chatbot-send-btn:hover {
+    background: #2464d8;
+}
+
+.chatbot-input-area .chatbot-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+.chatbot-input-area button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Footer */
+
+.chatbot-footer {
+    text-align: center;
+    padding: 7px;
+    color: #98a2b3;
+    font-size: 9px;
+    background: white;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .chatbot-widget {
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .chatbot-window {
+        width: min(370px, calc(100vw - 30px));
+        height: min(500px, calc(100dvh - 110px));
+    }
+}
+
+
+/* ==========================================
+   CHATBOT QUICK QUESTIONS
+========================================== */
+
+.quick-questions {
+    margin-left: 39px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.quick-questions p {
+    font-size: 10px;
+    color: #8a94a6;
+    margin-bottom: 2px;
+}
+
+.quick-question-btn {
+    background: #ffffff;
+    border: 1px solid #d7e4fa;
+    color: #3478f6;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quick-question-btn:hover {
+    background: #3478f6;
+    color: #ffffff;
+    border-color: #3478f6;
+    transform: translateX(3px);
+}
+
+
+/* ==========================================
+   CHATBOT FONT CONSISTENCY
+========================================== */
+
+.chatbot-widget,
+.chatbot-widget button,
+.chatbot-widget input,
+.chatbot-widget .message-content,
+.chatbot-widget .quick-questions p {
+    font-family: 'Poppins', sans-serif !important;
+}
+
+.chatbot-messages .message-content {
+    font-size: 11px;
+    line-height: 1.7;
+    font-weight: 400;
+    text-align: left;
+}
+
+.chatbot-messages .user-message .message-content {
+    font-weight: 400;
+}
+
+.chatbot-messages .bot-message .message-content {
+    font-weight: 400;
+}
+
+
+/* Tampilan pesan pengguna */
+.chatbot-messages .user-message {
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.chatbot-messages .user-message .message-content {
+    display: inline-block;
+    width: auto;
+    max-width: 85%;
+    min-width: 90px;
+    padding: 11px 16px;
+    background: #3478f6;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: left;
+    border-radius: 14px 5px 14px 14px;
+    overflow-wrap: anywhere;
+}
+
+.chatbot-input-area button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 11px;
+    background: #3478f6;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.chatbot-input-area button:hover {
+    background: #2464d8;
+}
+
+.chatbot-input-area button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
