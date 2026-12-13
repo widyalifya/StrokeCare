@@ -78,6 +78,89 @@ evaluation_data = {
 }
 
 
+# ==========================================
+# CONFUSION MATRIX DATA
+# ==========================================
+
+confusion_matrices = {
+    "KNN": {
+        "tn": 789,
+        "fp": 183,
+        "fn": 27,
+        "tp": 23
+    },
+
+    "Decision Tree": {
+        "tn": 717,
+        "fp": 255,
+        "fn": 10,
+        "tp": 40
+    },
+
+    "Random Forest": {
+        "tn": 867,
+        "fp": 105,
+        "fn": 33,
+        "tp": 17
+    },
+
+    "XGBoost": {
+        "tn": 786,
+        "fp": 186,
+        "fn": 16,
+        "tp": 34
+    }
+}
+
+
+# ==========================================
+# METRICS PER CLASS
+# ==========================================
+
+class_metrics = {}
+
+for model_name, cm in confusion_matrices.items():
+
+    tn = cm["tn"]
+    fp = cm["fp"]
+    fn = cm["fn"]
+    tp = cm["tp"]
+
+    # Menghitung metrik kelas Non-Stroke
+    precision_0 = tn / (tn + fn) if (tn + fn) > 0 else 0
+    recall_0 = tn / (tn + fp) if (tn + fp) > 0 else 0
+
+    f1_0 = (
+        2 * precision_0 * recall_0 / (precision_0 + recall_0)
+        if (precision_0 + recall_0) > 0 else 0
+    )
+
+    # Menghitung metrik kelas Stroke
+    precision_1 = tp / (tp + fp) if (tp + fp) > 0 else 0
+    recall_1 = tp / (tp + fn) if (tp + fn) > 0 else 0
+
+    f1_1 = (
+        2 * precision_1 * recall_1 / (precision_1 + recall_1)
+        if (precision_1 + recall_1) > 0 else 0
+    )
+
+    class_metrics[model_name] = {
+        "Non-Stroke": {
+            "precision": precision_0,
+            "recall": recall_0,
+            "f1_score": f1_0,
+            "support": tn + fp
+        },
+        "Stroke": {
+            "precision": precision_1,
+            "recall": recall_1,
+            "f1_score": f1_1,
+            "support": fn + tp
+        }
+    }
+
+
+
 # Membaca distribusi dataset
 DISTRIBUTION_FILE = os.path.join(
     BASE_DIR, "dataset_distribution.json"
@@ -166,6 +249,18 @@ def index():
         best_metrics=best_metrics,
         dataset_distribution=dataset_distribution
     )
+
+# ==========================================
+# LOAD FEATURE IMPORTANCE
+# ==========================================
+
+FEATURE_IMPORTANCE_PATH = os.path.join(
+    XGBOOST_DIR,
+    "feature_importance.json"
+)
+
+with open(FEATURE_IMPORTANCE_PATH, "r") as file:
+    feature_importance = json.load(file)
 
 
 # ==========================================
@@ -416,7 +511,9 @@ def result():
 def evaluation():
     return render_template(
         "evaluation.html",
-        evaluation_data=evaluation_data
+        evaluation_data=evaluation_data,
+        confusion_matrices=confusion_matrices,
+        feature_importance=feature_importance
     )
 
 

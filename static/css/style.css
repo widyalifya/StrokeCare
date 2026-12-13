@@ -852,3 +852,28 @@ a {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Highlight Confusion Matrix XGBoost */
+.best-confusion-card {
+    background-color: #e8f7ef !important;
+    border: 2px solid #159765 !important;
+    box-shadow: 0 4px 15px rgba(21, 151, 101, 0.12);
+}
+
+.best-confusion-badge {
+    display: inline-block;
+    background: #159765;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.metric-confusion-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}

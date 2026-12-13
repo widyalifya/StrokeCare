@@ -6,16 +6,72 @@
 
 {% block content %}
 
-<!-- Page Heading -->
+<style>
+    /* Highlight algoritma terbaik secara keseluruhan */
+    .best-model-row {
+        background-color: #e8f7ef !important;
+        border-left: 4px solid #159765;
+    }
+
+    .best-model-row td {
+        background-color: #e8f7ef !important;
+        font-weight: 600;
+    }
+
+    .best-model-badge {
+        display: inline-block;
+        background: #159765;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-left: 8px;
+    }
+
+    .metric-badge {
+        font-size: 10px;
+        padding: 4px 8px;
+        border-radius: 20px;
+        margin-left: 5px;
+    }
+
+    /* Highlight Confusion Matrix XGBoost */
+.best-confusion-card {
+    background-color: #e8f7ef !important;
+    border: 2px solid #159765 !important;
+    box-shadow: 0 4px 12px rgba(21, 151, 101, 0.10);
+}
+
+.best-confusion-badge {
+    display: inline-block;
+    background: #159765;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.metric-confusion-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+</style>
+
+<!-- PAGE HEADER -->
 <div class="mb-4">
     <h1 class="page-title">Model Evaluation</h1>
     <p class="page-description">
-        Compare the performance of machine learning algorithms
-        used in the stroke classification research.
+        Analyze and compare the performance of machine learning
+        algorithms used in stroke classification.
     </p>
 </div>
 
-<!-- Evaluation Information -->
+<!-- EVALUATION OVERVIEW -->
 <div class="content-card mb-4">
     <div class="d-flex align-items-center gap-2 mb-2">
         <i class="bi bi-info-circle text-primary fs-5"></i>
@@ -23,18 +79,23 @@
     </div>
 
     <p class="text-secondary small mb-0" style="line-height: 1.9;">
-        This evaluation compares four machine learning algorithms
-        using Accuracy, Precision, Recall, F1-Score, and ROC-AUC.
-        Recall is prioritized because the dataset contains an
-        imbalanced number of stroke and non-stroke cases.
+        This page presents a comparison of four machine learning
+        algorithms using Accuracy, Precision, Recall, F1-Score,
+        and ROC-AUC. Recall receives special attention because
+        the dataset contains imbalanced stroke and non-stroke cases.
     </p>
 </div>
 
+<!-- FIND BEST MODEL -->
 {% set ns = namespace(
     best_recall=0,
     recall_model='-',
     best_accuracy=0,
-    accuracy_model='-'
+    accuracy_model='-',
+    best_f1=0,
+    f1_model='-',
+    best_auc=0,
+    auc_model='-'
 ) %}
 
 {% for name, metrics in evaluation_data.items() %}
@@ -49,46 +110,76 @@
         {% set ns.accuracy_model = name %}
     {% endif %}
 
+    {% if metrics.f1_score > ns.best_f1 %}
+        {% set ns.best_f1 = metrics.f1_score %}
+        {% set ns.f1_model = name %}
+    {% endif %}
+
+    {% if metrics.roc_auc > ns.best_auc %}
+        {% set ns.best_auc = metrics.roc_auc %}
+        {% set ns.auc_model = name %}
+    {% endif %}
+
 {% endfor %}
 
-<!-- Main Evaluation Statistics -->
+<!-- STATISTIC CARDS -->
 <div class="row g-3 mb-4">
 
-    <div class="col-md-6">
+    <div class="col-xl-3 col-md-6">
         <div class="stat-card">
             <div class="stat-icon purple">
                 <i class="bi bi-search"></i>
             </div>
-
             <p class="stat-label">Best Recall</p>
-
             <h3 class="stat-value">
                 {{ "%.2f"|format(ns.best_recall * 100) }}%
             </h3>
-
             <p class="stat-note">{{ ns.recall_model }}</p>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-xl-3 col-md-6">
         <div class="stat-card">
             <div class="stat-icon blue">
                 <i class="bi bi-bullseye"></i>
             </div>
-
             <p class="stat-label">Best Accuracy</p>
-
             <h3 class="stat-value">
                 {{ "%.2f"|format(ns.best_accuracy * 100) }}%
             </h3>
-
             <p class="stat-note">{{ ns.accuracy_model }}</p>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <p class="stat-label">Best F1-Score</p>
+            <h3 class="stat-value">
+                {{ "%.2f"|format(ns.best_f1 * 100) }}%
+            </h3>
+            <p class="stat-note">{{ ns.f1_model }}</p>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <p class="stat-label">Best ROC-AUC</p>
+            <h3 class="stat-value">
+                {{ "%.2f"|format(ns.best_auc * 100) }}%
+            </h3>
+            <p class="stat-note">{{ ns.auc_model }}</p>
         </div>
     </div>
 
 </div>
 
-<!-- Model Comparison Table -->
+<!-- MODEL COMPARISON TABLE -->
 <div class="content-card mb-4">
 
     <div class="mb-3">
@@ -113,66 +204,387 @@
             </thead>
 
             <tbody>
-                {% for name, metrics in evaluation_data.items() %}
-                <tr>
-                    <td class="fw-semibold">{{ name }}</td>
+        {% for name, metrics in evaluation_data.items() %}
 
-                    <td>
-                        {{ "%.2f"|format(metrics.accuracy * 100) }}%
-                    </td>
+        <tr class="{% if name == 'XGBoost' %}best-model-row{% endif %}">
 
-                    <td>
-                        {{ "%.2f"|format(metrics.precision * 100) }}%
-                    </td>
+            <td class="fw-semibold">
 
-                    <td class="fw-bold text-primary">
-                        {{ "%.2f"|format(metrics.recall * 100) }}%
-                    </td>
+                {{ name }}
 
-                    <td>
-                        {{ "%.2f"|format(metrics.f1_score * 100) }}%
-                    </td>
+                {% if name == 'XGBoost' %}
+                    <span class="best-model-badge">
+                        <i class="bi bi-trophy-fill me-1"></i>
+                        BEST OVERALL
+                    </span>
 
-                    <td>
-                        {{ "%.2f"|format(metrics.roc_auc * 100) }}%
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="6" class="text-center text-secondary">
-                        Evaluation data is not available.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
+                {% endif %}
+
+                {% if name == 'Decision Tree' %}
+                    <span class="badge bg-info text-dark metric-badge">
+                        Best Recall
+                    </span>
+                {% endif %}
+
+                {% if name == 'Random Forest' %}
+                    <span class="badge bg-warning text-dark metric-badge">
+                        Best Accuracy
+                    </span>
+                {% endif %}
+
+            </td>
+
+            <td>
+                {{ "%.2f"|format(metrics.accuracy * 100) }}%
+
+                {% if metrics.accuracy == ns.best_accuracy %}
+                    <i class="bi bi-award-fill text-warning ms-1"></i>
+                {% endif %}
+            </td>
+
+            <td>
+                {{ "%.2f"|format(metrics.precision * 100) }}%
+            </td>
+
+            <td class="fw-bold text-primary">
+                {{ "%.2f"|format(metrics.recall * 100) }}%
+
+                {% if metrics.recall == ns.best_recall %}
+                    <i class="bi bi-award-fill text-warning ms-1"></i>
+                {% endif %}
+            </td>
+
+            <td>
+                {{ "%.2f"|format(metrics.f1_score * 100) }}%
+
+                {% if metrics.f1_score == ns.best_f1 %}
+                    <i class="bi bi-award-fill text-warning ms-1"></i>
+                {% endif %}
+            </td>
+
+            <td>
+                {{ "%.2f"|format(metrics.roc_auc * 100) }}%
+
+                {% if metrics.roc_auc == ns.best_auc %}
+                    <i class="bi bi-award-fill text-warning ms-1"></i>
+                {% endif %}
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="6" class="text-center text-secondary">
+                Evaluation data is not available.
+            </td>
+        </tr>
+
+        {% endfor %}
+</tbody>
 
         </table>
     </div>
 
     <p class="text-secondary small mb-0">
-        <i class="bi bi-info-circle me-1"></i>
-        Recall is highlighted as the primary evaluation metric.
+        <i class="bi bi-award-fill text-warning me-1"></i>
+        Award icons indicate the highest value for each metric.
     </p>
 
 </div>
 
-<!-- Performance Chart -->
+<!-- PERFORMANCE CHART -->
 <div class="content-card mb-4">
 
     <div class="mb-3">
         <h5 class="fw-bold mb-1">Performance Visualization</h5>
         <p class="text-secondary small mb-0">
-            Comparison of evaluation metrics across all algorithms
+            Visual comparison of all five evaluation metrics
         </p>
     </div>
 
-    <div style="height: 350px; position: relative;">
+    <div style="height: 380px; position: relative;">
         <canvas id="evaluationChart"></canvas>
     </div>
 
 </div>
 
-<!-- Research Notes -->
+
+<!-- FEATURE IMPORTANCE - XGBOOST -->
+<div class="content-card mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-bar-chart-fill text-primary me-2"></i>
+            Feature Importance — XGBoost
+        </h5>
+
+        <p class="text-secondary small mb-0">
+            Analisis kontribusi setiap fitur terhadap prediksi
+            menggunakan Permutation Importance berdasarkan F1-Score.
+        </p>
+    </div>
+
+    <div style="height: 400px; position: relative;">
+        <canvas id="featureImportanceChart"></canvas>
+    </div>
+
+    <div class="alert alert-info small mt-3 mb-0">
+        <i class="bi bi-info-circle me-2"></i>
+        Nilai positif menunjukkan bahwa fitur membantu performa
+        model. Nilai mendekati nol atau negatif menunjukkan
+        kontribusi yang kecil atau tidak konsisten pada data pengujian.
+        Hasil ini bukan hubungan sebab-akibat.
+    </div>
+
+</div>
+
+
+<!-- METRICS PER CLASS - XGBOOST -->
+{% if confusion_matrices.get("XGBoost") %}
+
+{% set m = confusion_matrices["XGBoost"] %}
+
+{% set tn = m.tn %}
+{% set fp = m.fp %}
+{% set fn = m.fn %}
+{% set tp = m.tp %}
+
+<div class="content-card mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-bar-chart-line text-primary me-2"></i>
+            Metrik per Kelas — XGBoost
+        </h5>
+        <p class="text-secondary small mb-0">
+            Precision, Recall, dan F1-Score untuk setiap kelas.
+        </p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Kelas</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <!-- NON STROKE -->
+                <tr>
+                    <td class="fw-semibold">
+                        <span class="badge bg-success me-2">0</span>
+                        Tidak Stroke
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format((tn / (tn + fn) * 100) if (tn + fn) > 0 else 0) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format((tn / (tn + fp) * 100) if (tn + fp) > 0 else 0) }}%
+                    </td>
+
+                    <td class="fw-bold">
+                        {% set p0 = tn / (tn + fn) if (tn + fn) > 0 else 0 %}
+                        {% set r0 = tn / (tn + fp) if (tn + fp) > 0 else 0 %}
+                        {{ "%.2f"|format((2 * p0 * r0 / (p0 + r0) * 100) if (p0 + r0) > 0 else 0) }}%
+                    </td>
+
+                    <td>{{ tn + fp }}</td>
+                </tr>
+
+                <!-- STROKE -->
+                <tr>
+                    <td class="fw-semibold">
+                        <span class="badge bg-danger me-2">1</span>
+                        Stroke
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format((tp / (tp + fp) * 100) if (tp + fp) > 0 else 0) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format((tp / (tp + fn) * 100) if (tp + fn) > 0 else 0) }}%
+                    </td>
+
+                    <td class="fw-bold text-primary">
+                        {% set p1 = tp / (tp + fp) if (tp + fp) > 0 else 0 %}
+                        {% set r1 = tp / (tp + fn) if (tp + fn) > 0 else 0 %}
+                        {{ "%.2f"|format((2 * p1 * r1 / (p1 + r1) * 100) if (p1 + r1) > 0 else 0) }}%
+                    </td>
+
+                    <td>{{ fn + tp }}</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-secondary small mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Support menunjukkan jumlah data aktual pada masing-masing kelas.
+    </p>
+
+</div>
+
+{% endif %}
+
+<!-- CONFUSION MATRIX -->
+<div class="content-card mb-4">
+
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">Confusion Matrix</h5>
+        <p class="text-secondary small mb-0">
+            Perbandingan hasil prediksi dan label aktual dari setiap algoritma.
+        </p>
+    </div>
+
+    <div class="alert alert-info small">
+        <i class="bi bi-info-circle me-2"></i>
+        Confusion Matrix digunakan untuk melihat jumlah prediksi
+        yang benar dan salah pada masing-masing kelas.
+    </div>
+
+    <div class="row g-4">
+
+        {% for name, matrix in confusion_matrices.items() %}
+
+        <div class="col-xl-6 col-lg-6">
+
+            <div class="border rounded-3 p-3 h-100
+                {% if name == 'XGBoost' %}best-confusion-card{% endif %}">
+
+                <h6 class="fw-bold text-center mb-2">
+                    Confusion Matrix — {{ name }}
+                </h6>
+
+                <div class="text-center mb-3">
+
+                    {% if name == 'XGBoost' %}
+                        <span class="best-confusion-badge">
+                            <i class="bi bi-trophy-fill me-1"></i>
+                            BEST F1 & ROC-AUC
+                        </span>
+
+                    {% elif name == 'Decision Tree' %}
+                        <span class="metric-confusion-badge bg-info text-dark">
+                            BEST RECALL
+                        </span>
+
+                    {% elif name == 'Random Forest' %}
+                        <span class="metric-confusion-badge bg-warning text-dark">
+                            BEST ACCURACY
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle mb-3">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th rowspan="2">Actual</th>
+                                <th colspan="2">Predicted Label</th>
+                            </tr>
+                            <tr>
+                                <th>Non-Stroke</th>
+                                <th>Stroke</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <th class="table-light">Non-Stroke</th>
+                                <td class="table-success">
+                                    <strong>{{ matrix.tn }}</strong>
+                                    <br><small>TN</small>
+                                </td>
+                                <td class="table-danger">
+                                    <strong>{{ matrix.fp }}</strong>
+                                    <br><small>FP</small>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th class="table-light">Stroke</th>
+                                <td class="table-danger">
+                                    <strong>{{ matrix.fn }}</strong>
+                                    <br><small>FN</small>
+                                </td>
+                                <td class="table-success">
+                                    <strong>{{ matrix.tp }}</strong>
+                                    <br><small>TP</small>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="small text-secondary">
+                    <div class="d-flex justify-content-between">
+                        <span>Correct Predictions</span>
+                        <strong>{{ matrix.tn + matrix.tp }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Incorrect Predictions</span>
+                        <strong>{{ matrix.fp + matrix.fn }}</strong>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- CONFUSION MATRIX INFORMATION -->
+    <div class="mt-4">
+
+        <h6 class="fw-bold mb-2">Confusion Matrix Information</h6>
+
+        <div class="row g-2 small">
+
+            <div class="col-md-6">
+                <span class="badge bg-success me-2">TN</span>
+                True Negative — prediksi Non-Stroke yang benar.
+            </div>
+
+            <div class="col-md-6">
+                <span class="badge bg-success me-2">TP</span>
+                True Positive — prediksi Stroke yang benar.
+            </div>
+
+            <div class="col-md-6">
+                <span class="badge bg-danger me-2">FP</span>
+                False Positive — Non-Stroke diprediksi Stroke.
+            </div>
+
+            <div class="col-md-6">
+                <span class="badge bg-danger me-2">FN</span>
+                False Negative — Stroke diprediksi Non-Stroke.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESEARCH NOTES -->
 <div class="content-card">
 
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -181,21 +593,20 @@
     </div>
 
     <p class="text-secondary small" style="line-height: 1.9;">
-        Recall is used as the primary evaluation metric to assess
-        how well each algorithm identifies positive stroke cases.
-        Accuracy, Precision, F1-Score, and ROC-AUC are also considered
-        to provide a more comprehensive comparison.
+        Recall menjadi metrik yang mendapat perhatian utama karena mengukur kemampuan model dalam mengidentifikasi kasus stroke yang sebenarnya. Metrik ini penting terutama karena dataset yang digunakan memiliki distribusi kelas yang tidak seimbang (imbalanced dataset). Meskipun demikian, Precision, F1-Score, Accuracy, dan ROC-AUC juga tetap dipertimbangkan untuk memberikan penilaian performa model secara lebih menyeluruh.
     </p>
 
     <div class="alert alert-info small mb-0">
         <i class="bi bi-shield-check me-2"></i>
-        This evaluation is intended for academic research purposes
-        and does not represent clinical performance or medical diagnosis.
+        Evaluasi ini dilakukan hanya untuk keperluan penelitian akademik dan tidak dimaksudkan sebagai 
+        pengganti pemeriksaan maupun diagnosis medis oleh tenaga kesehatan profesional.
     </div>
 
 </div>
 
-<!-- Chart.js -->
+
+
+<!-- CHART.JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
@@ -203,42 +614,54 @@
 
     const modelNames = Object.keys(evaluationData);
 
-    const chartCanvas = document.getElementById('evaluationChart');
+    const chartCanvas = document.getElementById("evaluationChart");
 
     new Chart(chartCanvas, {
-        type: 'bar',
+        type: "bar",
 
         data: {
             labels: modelNames,
 
             datasets: [
                 {
-                    label: 'Recall (Primary Metric)',
-                    data: modelNames.map(name =>
-                        evaluationData[name].recall * 100
-                    ),
-                    backgroundColor: '#7654c8'
-                },
-                {
-                    label: 'Accuracy',
+                    label: "Accuracy",
                     data: modelNames.map(name =>
                         evaluationData[name].accuracy * 100
                     ),
-                    backgroundColor: '#4e79d9'
+                    backgroundColor: "#4e79d9",
+                    borderRadius: 6
                 },
                 {
-                    label: 'Precision',
+                    label: "Precision",
                     data: modelNames.map(name =>
                         evaluationData[name].precision * 100
                     ),
-                    backgroundColor: '#35b58a'
+                    backgroundColor: "#35b58a",
+                    borderRadius: 6
                 },
                 {
-                    label: 'F1-Score',
+                    label: "Recall",
+                    data: modelNames.map(name =>
+                        evaluationData[name].recall * 100
+                    ),
+                    backgroundColor: "#8b63d9",
+                    borderRadius: 6
+                },
+                {
+                    label: "F1-Score",
                     data: modelNames.map(name =>
                         evaluationData[name].f1_score * 100
                     ),
-                    backgroundColor: '#f0a34a'
+                    backgroundColor: "#f0a34a",
+                    borderRadius: 6
+                },
+                {
+                    label: "ROC-AUC",
+                    data: modelNames.map(name =>
+                        evaluationData[name].roc_auc * 100
+                    ),
+                    backgroundColor: "#e76b83",
+                    borderRadius: 6
                 }
             ]
         },
@@ -253,19 +676,108 @@
                     max: 100,
                     ticks: {
                         callback: function(value) {
-                            return value + '%';
+                            return value + "%";
                         }
+                    },
+                    grid: {
+                        color: "#edf0f5"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
                     }
                 }
             },
 
             plugins: {
                 legend: {
-                    position: 'bottom'
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ": " +
+                                context.parsed.y.toFixed(2) + "%";
+                        }
+                    }
                 }
             }
         }
     });
+
+    // ==========================================
+// FEATURE IMPORTANCE CHART - XGBOOST
+// ==========================================
+
+const featureImportanceData = {{ feature_importance | tojson }};
+
+const featureLabels = featureImportanceData.map(item => item.Feature);
+
+const featureValues = featureImportanceData.map(item => item.Importance);
+
+const featureCanvas = document.getElementById("featureImportanceChart");
+
+new Chart(featureCanvas, {
+    type: "bar",
+
+    data: {
+        labels: featureLabels,
+
+        datasets: [{
+            label: "Permutation Importance (F1-Score)",
+            data: featureValues,
+            backgroundColor: "#4e79d9",
+            borderRadius: 6,
+            barThickness: 22
+        }]
+    },
+
+    options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+
+        scales: {
+            x: {
+                title: {
+                    display: true,
+                    text: "Mean Decrease in F1-Score"
+                },
+                grid: {
+                    color: "#edf0f5"
+                }
+            },
+
+            y: {
+                grid: {
+                    display: false
+                }
+            }
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            },
+
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return "Importance: " +
+                            context.parsed.x.toFixed(5);
+                    }
+                }
+            }
+        }
+    }
+});
 </script>
 
 {% endblock %}
