@@ -3,17 +3,38 @@ import joblib
 import pandas as pd
 import json
 import xgboost as xgb
+import traceback
+import time
 
 
 from flask import Flask, render_template, request, jsonify
+from dotenv import load_dotenv
+from google import genai
 
 app = Flask(__name__)
+
+# ==========================================
+# GEMINI AI CONFIGURATION
+# ==========================================
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+gemini_client = None
+
+if GEMINI_API_KEY:
+    gemini_client = genai.Client(api_key=GEMINI_API_KEY)
+    print("Gemini AI berhasil diinisialisasi!")
+else:
+    print("GEMINI_API_KEY tidak ditemukan!")
 
 # ==========================================
 # LOAD MACHINE LEARNING MODELS
 # ==========================================
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "model")
 
 models = {
@@ -501,6 +522,136 @@ def chatbot():
 # ==========================================
 # OTHER PAGES
 # ==========================================
+
+@app.route("/ai-studio")
+def ai_studio():
+    return render_template("ai_studio.html")
+
+
+# ==========================================
+# STROKECARE AI AGENT - GEMINI
+# ==========================================
+
+@app.route("/ai-chat", methods=["POST"])
+def ai_chat():
+
+    if gemini_client is None:
+        return jsonify({
+            "reply": "Gemini API belum dikonfigurasi. Periksa file .env."
+        }), 500
+
+    data = request.get_json(silent=True) or {}
+    message = data.get("message", "")
+
+    if not isinstance(message, str):
+        return jsonify({
+            "reply": "Format pesan tidak valid."
+        }), 400
+
+    message = message.strip()
+
+    if not message:
+        return jsonify({
+            "reply": "Silakan tuliskan pertanyaan terlebih dahulu."
+        }), 400
+
+    if len(message) > 2000:
+        return jsonify({
+            "reply": "Pesan terlalu panjang. Maksimal 2000 karakter."
+        }), 400
+
+    # Menyiapkan konteks penelitian
+    research_context = f"""
+Kamu adalah StrokeCare AI, asisten penelitian
+untuk proyek klasifikasi penyakit stroke.
+
+Tugasmu adalah membantu pengguna memahami:
+1. Dataset penelitian stroke.
+2. Algoritma Machine Learning.
+3. Hasil evaluasi model.
+4. Feature Importance.
+5. Analisis penelitian akademik.
+
+DATASET PENELITIAN:
+- Total data: {total_records}
+- Total atribut: {total_attributes}
+- Data Non-Stroke: {non_stroke_count}
+- Data Stroke: {stroke_count}
+
+MODEL MACHINE LEARNING:
+- K-Nearest Neighbor (KNN)
+- Decision Tree
+- Random Forest
+- XGBoost
+
+HASIL EVALUASI MODEL:
+{json.dumps(evaluation_data, indent=2)}
+
+FEATURE IMPORTANCE:
+{json.dumps(feature_importance, indent=2)}
+
+PETUNJUK:
+- Jawab menggunakan bahasa Indonesia yang mudah dipahami.
+- Berikan penjelasan secara terstruktur.
+- Gunakan angka evaluasi yang tersedia.
+- Jangan mengarang hasil penelitian.
+- Jika informasi tidak tersedia, katakan dengan jujur.
+- Bantu pengguna memahami konsep Machine Learning.
+- Jangan menganggap hasil prediksi sebagai diagnosis medis.
+- Untuk gejala stroke yang mendadak, arahkan pengguna
+  mencari pertolongan medis darurat.
+- Fokus pada konteks penelitian StrokeCare.
+"""
+
+    prompt = research_context + "\n\nPertanyaan pengguna: " + message
+
+    # Model utama dulu, lalu cadangan kalau server sibuk (503)
+    model_list = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+    max_retry = 3
+
+    try:
+        reply = None
+
+        for model_name in model_list:
+            for percobaan in range(1, max_retry + 1):
+                try:
+                    response = gemini_client.models.generate_content(
+                        model=model_name,
+                        contents=prompt
+                    )
+                    reply = response.text
+                    break  # berhasil, keluar dari loop retry
+
+                except Exception as e:
+                    if "503" in str(e) or "UNAVAILABLE" in str(e):
+                        print(f"[{model_name}] sibuk, percobaan {percobaan}/{max_retry}")
+                        time.sleep(2 ** percobaan)  # 2, 4, 8 detik
+                    else:
+                        raise  # error lain ditangani di except luar
+
+            if reply is not None:
+                break  # sudah dapat jawaban, tidak perlu model cadangan
+
+        if reply is None:
+            return jsonify({
+                "reply": "Server Gemini sedang sibuk. Silakan coba lagi beberapa menit lagi."
+            }), 503
+
+        if not reply:
+            reply = "Maaf, Gemini belum memberikan jawaban."
+
+        return jsonify({"reply": reply})
+
+    except Exception as e:
+        print("\n========== GEMINI AI ERROR ==========")
+        print("Jenis Error:", type(e).__name__)
+        print("Pesan Error:", str(e))
+        traceback.print_exc()
+        print("=====================================\n")
+
+        return jsonify({
+            "reply": "Gemini mengalami kendala. Silakan periksa terminal Flask."
+        }), 500
 
 @app.route("/result")
 def result():
